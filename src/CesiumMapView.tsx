@@ -25,9 +25,11 @@ import {
   RasterTilePreferenceKey,
   markerIconExtentPx,
 } from '@mapconductor/js-sdk-core';
-import { CesiumProvider } from './CesiumProvider';
-import type { CesiumConfig } from './CesiumMapConfig';
-import type { CesiumMapViewController } from './CesiumMapViewController';
+import {
+  CesiumProvider,
+  type CesiumConfig,
+  type CesiumMapViewController,
+} from '@mapconductor/js-for-cesium';
 import type { CesiumMapViewProps } from './CesiumMapViewProps';
 
 export function CesiumMapView({ state, mapStyle, onStyleDiagnostics, onMapLoaded, onMapClick, onMapLongClick, onCameraMoveStart, onCameraMove, onCameraMoveEnd, className, containerStyle, options, onError, children, markerTilingOptions, polylineTilingOptions, circleTilingOptions, minZoom, maxZoom, restrictBounds, cameraRestriction }: CesiumMapViewProps) {
