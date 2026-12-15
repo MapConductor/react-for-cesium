@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useObservedMapViewState } from '@mapconductor/js-sdk-react/internal';
 import {
   CesiumMapViewState,
   type CesiumMapViewStateInterface,
@@ -11,5 +12,7 @@ export { CesiumMapViewState };
 export type { CesiumMapViewStateInterface, CesiumMapViewStateParams };
 
 export function useCesiumMapViewState(params: CesiumMapViewStateParams = {}): CesiumMapViewStateInterface {
-  const [state] = useState(() => new CesiumMapViewState(params)); return state;
+  const [state] = useState(() => new CesiumMapViewState(params));
+  useObservedMapViewState(state);
+  return state;
 }
