@@ -20,10 +20,10 @@ import {
   type GeoPoint,
   type MapCameraPosition,
   type MarkerAnimationOverlayEntry,
-  type OverlayCollector,
   mapViewStateInternal,
   RasterTilePreferenceKey,
   markerIconExtentPx,
+  MapViewBinder,
 } from '@mapconductor/js-sdk-core';
 import {
   CesiumProvider,
@@ -77,24 +77,13 @@ export function CesiumMapView({ state, mapStyle, onStyleDiagnostics, onMapLoaded
           setIsLoaded(true);
           callbacks.current.onMapLoaded?.(state);
         });
-      for (const overlay of scope.buildRegistry().getAll()) bridgeUnsubs.current.push(overlay.subscribe(data => { overlay.render(data, ctrl).catch(console.error); }));
+      // The wiring every provider view shares (js-sdk-core MapViewBinder,
+      // android-sdk-core's MapViewBinder): overlay rendering, in-place updates, marker animations.
+      const binder = new MapViewBinder(scope);
+      binder.bindOverlays(ctrl, { onMarkerUpdated: () => setCameraTick(t => t + 1) });
+      bridgeUnsubs.current.push(() => binder.unbindOverlays());
       bridgeUnsubs.current.push(scope.bubbleCollector.subscribe(entries => setBubbleEntries(Array.from(entries.values()))));
-      ctrl.setMarkerAnimationOverlayHost(scope.markerAnimationStore.start);
-      bridgeUnsubs.current.push(() => ctrl.setMarkerAnimationOverlayHost(null));
       bridgeUnsubs.current.push(scope.markerAnimationStore.subscribe(setAnimationEntries));
-      const capable = ctrl as unknown as Record<string, (state: never) => unknown>;
-      const setup = <S extends { id: string }>(collector: OverlayCollector<S>, hasMethod: string, updateMethod: string, onUpdated?: () => void) => {
-        collector.setUpdateHandler(next => {
-          if ((capable[hasMethod] as (value: S) => boolean)?.(next)) {
-            void (capable[updateMethod] as (value: S) => Promise<void>)?.(next);
-            onUpdated?.();
-          }
-        });
-        bridgeUnsubs.current.push(() => collector.setUpdateHandler(null));
-      };
-      setup(scope.markerCollector, 'hasMarker', 'updateMarker', () => setCameraTick(t => t + 1)); setup(scope.circleCollector, 'hasCircle', 'updateCircle');
-      setup(scope.polylineCollector, 'hasPolyline', 'updatePolyline'); setup(scope.polygonCollector, 'hasPolygon', 'updatePolygon');
-      setup(scope.groundImageCollector, 'hasGroundImage', 'updateGroundImage'); setup(scope.rasterLayerCollector, 'hasRasterLayer', 'updateRasterLayer');
       setIsReady(true);
     }).catch(reason => { if (!cancelled) callbacks.current.onError?.(reason instanceof Error ? reason : new Error(String(reason))); });
 
