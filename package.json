@@ -40,7 +40,7 @@
     "@mapconductor/js-for-cesium": "^0.6.0",
     "@mapconductor/js-sdk-core": "^0.5.0",
     "@mapconductor/js-sdk-react": "^0.6.0",
-    "cesium": "^1.146.0"
+    "cesium": "^1.148.1"
   },
   "devDependencies": {
     "react": "^19.3.1",
